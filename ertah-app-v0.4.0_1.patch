@@ -1,0 +1,443 @@
+From 571a070a2f277d4226454e73ff42de6920ae7285 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 12:01:14 +0200
+Subject: [PATCH] Sync new Home and Operations from Figma (v0.4.0)
+
+---
+ ertah-app/CHANGELOG.md                        | 11 +++
+ ertah-app/README.md                           |  1 +
+ ertah-app/design-system/README.md             |  7 +-
+ .../components-home-operations.md             | 84 +++++++++++++++++++
+ ertah-app/design-system/figma-index.md        | 26 +++++-
+ ertah-app/design-system/figma-manifest.json   | 14 +++-
+ ertah-app/design-system/screens-index.md      |  9 +-
+ .../tokens/color.primitives.json              |  8 ++
+ .../lib/src/tokens/primitives.dart            |  2 +
+ .../packages/ertah_design_system/pubspec.yaml |  2 +-
+ ertah-app/tool/figma_export.py                | 17 +++-
+ 11 files changed, 169 insertions(+), 12 deletions(-)
+ create mode 100644 ertah-app/design-system/components-home-operations.md
+
+diff --git a/ertah-app/CHANGELOG.md b/ertah-app/CHANGELOG.md
+index 8856ca1..e28df43 100644
+--- a/ertah-app/CHANGELOG.md
++++ b/ertah-app/CHANGELOG.md
+@@ -2,6 +2,17 @@
+ 
+ Syncs from the Figma file **Ertah app 27** into this repo. Figma stays the source of truth.
+ 
++## 0.4.0 · 2026-12-27 · New Home and Operations
++
++- **Design System section 14 · Home & operations** (`957:9720`): 11 components moved from Playground, with unchanged node IDs. The towing status illustration (`891:30309`) joined *5 · Feedback & layout*. Specs are in the new `design-system/components-home-operations.md`.
++- **New Arabic screens.** Home (`959:32400`), Home · Registered & Subscribed (`959:32942`) and Operations (`960:31843`), which includes the file details pages. They replace the old ones in the manifest and indexes.
++- **Old versions kept.** The old Home (`59:5296`) and Operations (`55:4413`) sections stay in Figma with the same IDs, labelled *old version*, and are still listed. The replaced components stay in the Design System. The repo before this sync is commit `60650e2`.
++- **Two new primitives:** `orange/700` `#b0331a` and `red/700` `#b42318`, for readable text on light tints (`ErtahPrimitives.orange700`, `red700`). Semantic colors, spacing, radius, typography and shadows are unchanged.
++- **Indexes** also gain Design System groups added since 0.3.0: glass service illustrations, file type icons, promo illustrations, payment method icons, Action card button, Status banner, Promo slide and Promo carousel.
++- `figma_export.py illustrations` exports the illustrations as PNG at 1x, 2x and 3x.
++
++Not in this sync: the English twins of the new screens, the FigJam board, and other Figma pages changed since 0.3.0 (web registration, affiliate program, job card).
++
+ ## 0.3.0 · 2026-11-18 · English (LTR)
+ 
+ - **Fonts per language.** Figma's Typography collection now has two modes: Arabic = IBM Plex Sans Arabic, English = Inter. `ErtahTypography` adds `fontFamilyArabic`, `fontFamilyEnglish`, `fontFamilyFor(locale)` and `forLocale(style, locale)`. `ErtahTheme.light/dark` take an optional `locale` (default `ar`). In English, Inter falls back to IBM Plex Sans Arabic for Arabic strings that stay Arabic (plates, "العربية", customer message previews).
+diff --git a/ertah-app/README.md b/ertah-app/README.md
+index 1f94e4f..f3f1a81 100644
+--- a/ertah-app/README.md
++++ b/ertah-app/README.md
+@@ -8,6 +8,7 @@ Design system and design references for the Ertah app.
+ |---|---|
+ | `design-system/tokens/` | Design tokens in the W3C Design Tokens (DTCG) format: primitives, semantic light/dark, typography, dimensions, effects |
+ | `design-system/figma-index.md` | Linked index of every design-system section and every app flow in Figma |
++| `design-system/components-home-operations.md` | Build specs for the new Home, Operations and file details components |
+ | `design-system/screens-index.md` | Every screen section, Arabic (RTL) next to its English (LTR) twin, with frame counts |
+ | `design-system/flows.md` | Sections of the FigJam board *Ertah App · Service Flows*, mapped to screen sections |
+ | `design-system/figma-manifest.json` | Machine-readable node IDs used by the export script |
+diff --git a/ertah-app/design-system/README.md b/ertah-app/design-system/README.md
+index 61086f4..ab3308b 100644
+--- a/ertah-app/design-system/README.md
++++ b/ertah-app/design-system/README.md
+@@ -6,7 +6,7 @@ Generated from the variables and styles in Figma **Ertah app 27** (page *Design
+ 
+ | File | Contents |
+ |---|---|
+-| `tokens/color.primitives.json` | 97 primitive colors: navy, blue, purple, cyan, green, amber, orange, red, crimson, base, dark, extended, illustration |
++| `tokens/color.primitives.json` | 99 primitive colors: navy, blue, purple, cyan, green, amber, orange, red, crimson, base, dark, extended, illustration |
+ | `tokens/color.semantic.light.json` | 56 semantic roles (text, bg, border, brand, action, status, icon, service, accent), aliased to primitives |
+ | `tokens/color.semantic.dark.json` | Same 56 roles, dark mode |
+ | `tokens/typography.json` | IBM Plex Sans Arabic (Arabic mode) / Inter (English mode); 18 text styles from Display 34 to Micro 11 |
+@@ -76,18 +76,19 @@ MaterialApp(
+ Run `python3 tool/figma_export.py all` with `FIGMA_TOKEN` set. It exports:
+ 
+ - Icons (UI 24px, service and navigation 22px, dashboard warning lights 28px, service icons) as SVG into `packages/ertah_design_system/assets/icons/`
++- Glass service illustrations, file type icons, promo and status illustrations as PNG at 1x, 2x and 3x into `packages/ertah_design_system/assets/illustrations/` (PNG because the glass uses background blur)
+ - Car logos as SVG into `packages/ertah_design_system/assets/logos/`
+ - Every screen in the Mobile App page as PNG @2x into `design-system/screens/<flow>/`
+ - Every screen in the Mobile App · English page as PNG @2x into `design-system/screens-en/<flow>/`
+ - Each section of the FigJam board *Ertah App · Service Flows* as PNG into `design-system/flows/service-flows/`
+ 
+-Single parts: `icons`, `screens`, `screens-en`, `flows`. Indexes: [`screens-index.md`](screens-index.md), [`flows.md`](flows.md).
++Single parts: `icons`, `illustrations`, `screens`, `screens-en`, `flows`. Indexes: [`screens-index.md`](screens-index.md), [`flows.md`](flows.md).
+ 
+ Then register the folders under `flutter: assets:` in the package pubspec and add `flutter_svg` to render the SVGs.
+ 
+ ## Components
+ 
+-Components (Button, Input, Card, Bottom navigation, the Ertah domain patterns, and so on) live in Figma and are indexed in [`figma-index.md`](figma-index.md). This package ships tokens and the theme only. Flutter widgets for each component get added here as they're built, mapped one-to-one to the Figma components.
++Components (Button, Input, Card, Bottom navigation, the Ertah domain patterns, and so on) live in Figma and are indexed in [`figma-index.md`](figma-index.md). This package ships tokens and the theme only. Flutter widgets for each component get added here as they're built, mapped one-to-one to the Figma components. Build specs for the new Home and Operations components: [`components-home-operations.md`](components-home-operations.md).
+ 
+ ## Known gaps and proposals
+ 
+diff --git a/ertah-app/design-system/components-home-operations.md b/ertah-app/design-system/components-home-operations.md
+new file mode 100644
+index 0000000..4ef64da
+--- /dev/null
++++ b/ertah-app/design-system/components-home-operations.md
+@@ -0,0 +1,84 @@
++# Home, Operations and file details components
++
++Build specs for the components in Figma [14 · Home & operations](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9720). No Flutter widgets exist for them yet. Figma stays the source of truth.
++
++Token names are the Figma ones. In Dart, `bg/surface` is `context.ertahColors.bgSurface`, `space/14` is `ErtahSpacing.s14`, and `radius/2xl` is `ErtahRadius.xxl`. "Card surface" below means `bg/surface`, `radius/2xl` and `ErtahShadows.card`.
++
++## What replaces what
++
++| New | Old, kept in Figma | Used on |
++|---|---|---|
++| Service tile · Glass | Service tile (`18:506`) | Home, All services |
++| File operation item | Operation card (`54:937`) | Home's recent operations, Operations lists |
++| File category | Filter tabs on the Operations tab | Operations tab |
++| File action | Action card button (`511:2978`) | File details screens in the new Operations section only |
++
++The service pages (Job card, IFP, NFP, E-invoicing) still use Action card button.
++
++## Components
++
++| Component | Node | Variants | Properties |
++|---|---|---|---|
++| Service tile · Glass | `712:1114` | Size: Large, Small | Title, Subtitle, Show subtitle, Tag, Show tag, Illustration, Show service badge |
++| Service tile · Edit | `850:21327` | Size: Large, Small; State: Remove, Dragging, Empty, Add, Selected (the last two are Small only) | Set on the nested Service tile |
++| Home top bar | `878:26005` | Subscribed: No, Yes | Title |
++| Service badge | `878:25935` | Locked, Active, Locked · lock icon (proposed) | — |
++| Subscribe strip | `878:26012` | — | — |
++| File category | `725:2378` | Type; State: Default, Selected; Size: Small, Large | Count |
++| View toggle | `712:1089` | Cards, List | — |
++| File operation item | `712:1068` | Type; View: Card, List, Card no icon | Title, Subtitle, Date, Car logo, Client, and a Show switch for each optional part |
++| Report type tag | `782:4680` | Mojaz, Maintenance, Specifications | — |
++| File header | `725:2474` | Type | Meta, Show status |
++| File action | `785:4848` | Action; Direction: RTL, LTR | Title, Description, Tag, Show description, Show tag, Show chevron |
++
++File types: IFP, NFP, Job card, Job card SASO, Invoice, Report, Payment, Towing, Reminder. File category also has All.
++
++Only File action has LTR variants. The other components are RTL only for now, so build them with `start` and `end`, not `left` and `right`.
++
++## Layout
++
++- **Service tile · Glass**: card surface, padding `space/14`. Large is 173 × 146, 2 per row, with a 64px illustration and a one-line subtitle. Small is 3 per row with a 48px illustration and no subtitle.
++- **File operation item, card**: card surface, padding `space/14`, gap `space/12`. Title is Title/16 Bold, subtitle Body/13 Regular, date Caption/12 Regular.
++- **File category**: card surface. The name is `text/primary` and the count `text/secondary`.
++- **View toggle**: 96 × 44, `bg/muted`, `radius/full`, padding `space/4`. The selected side is `bg/inverse`.
++- **File header**: 28px file icon, Heading/H3 18 Bold type name, Body/13 Regular meta, status Badge at the end.
++- **File action**: `bg/surface`, `radius/2xl`, padding `space/14` × `space/16`, gap `space/12`. 40px icon tile (`radius/lg`) with a 20px icon, 16px chevron. Rows sit under the «الإجراءات» heading with a `space/8` gap.
++- **Subscribe strip**: 52 high, `bg/surface`, `radius/2xl`. The whole strip is the tap target.
++
++## File action colours
++
++The icon and colour are fixed for each action, so an action looks the same on every file type.
++
++| Action | Colour | Icon |
++|---|---|---|
++| Download, Share | Purple: `brand/primary-subtle` tile, `brand/primary` title | download, share |
++| Payment, QR code, Call, Resend | Blue: `action/primary-subtle` tile, `action/primary-hover` title | wallet, qr-code, phone, refresh |
++| Credit note | Orange: `status/attention-subtle` tile, `orange/700` title | receipt |
++| Cancel | Red: `status/danger-subtle` tile, `red/700` title | x |
++| Check out, Show | Navy: `bg/muted` tile, `text/primary` title | check, eye |
++
++Order on a page: check out or credit note, then payment, share, download.
++
++## Behaviour
++
++- **Home services**: Home shows exactly 7 services, chosen by the user. The first 4 are large and the last 3 small, so order decides size. Save is disabled below 7. Tapping + when all 7 places are full opens the replace sheet. Every service is always in «عرض الكل».
++- **Reordering** uses drag, so it also needs an accessible alternative such as move up and move down.
++- **Subscriber-only services** (e-invoicing and customer reminder): without a subscription they show the Locked badge and open the subscribers-only popup. With one, they show the Active badge.
++- **Subscribe strip** shows only while the workshop has no subscription.
++- **Operations tab** shows 7 folders and no files. Each folder opens its list, which switches between rows and cards. Items open the file's details page.
++- **Empty lists** show one button that creates the first item, with no search, filters or view toggle.
++- **Search** covers all file types and groups results by type.
++
++## Open questions
++
++- Is the 7-service order saved per user or per workshop?
++- Is the Locked badge the grey check or the lock icon?
++- What does a Basic subscriber see on e-invoicing?
++- Until when can a towing request be cancelled? Does the workshop see the driver's details and the price?
++- Towing fields, statuses and sample data are proposed, because no source flow exists.
++
++## Assets
++
++`python3 tool/figma_export.py illustrations` exports the service illustrations, file type icons, promo art and status illustrations as PNG at 1x, 2x and 3x. The files are not in the repo yet, because the script needs a `FIGMA_TOKEN`.
++
++For `Illustration/Status/towing-pickup`, export the inner `artwork` frame (`893:30229`), because the art is wider than the component.
+diff --git a/ertah-app/design-system/figma-index.md b/ertah-app/design-system/figma-index.md
+index d88366e..343fcb5 100644
+--- a/ertah-app/design-system/figma-index.md
++++ b/ertah-app/design-system/figma-index.md
+@@ -25,6 +25,10 @@ Every design-system section and app flow in **Ertah app 27**, with direct links.
+ | [Service & navigation icons · 22px](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=12-73) | `12:73` |
+ | [Dashboard warning-light glyphs · 28px](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=12-108) | `12:108` |
+ | [Service icons](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=57-1046) | `57:1046` |
++| [Payment method icons](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=639-2572) | `639:2572` |
++| [Service illustrations (glass)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=695-2616) | `695:2616` |
++| [File type icons (glass)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=695-2818) | `695:2818` |
++| [Promo illustrations](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=824-3326) | `824:3326` |
+ 
+ ### [3 · Actions](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=13-2)
+ 
+@@ -34,6 +38,7 @@ Every design-system section and app flow in **Ertah app 27**, with direct links.
+ | [Icon button](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=13-183) | `13:183` |
+ | [Badge](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=13-229) | `13:229` |
+ | [Chip](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=13-249) | `13:249` |
++| [Action card button](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=606-1592) | `606:1592` |
+ 
+ ### [4 · Forms](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=14-59)
+ 
+@@ -55,6 +60,7 @@ Every design-system section and app flow in **Ertah app 27**, with direct links.
+ | [Tooltip](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=15-162) | `15:162` |
+ | [Modal](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=15-204) | `15:204` |
+ | [Card · Stat card · Empty state](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=15-275) | `15:275` |
++| [Status banner](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=606-1595) | `606:1595` |
+ 
+ ### [6 · Data display](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=16-122)
+ 
+@@ -96,6 +102,7 @@ Every design-system section and app flow in **Ertah app 27**, with direct links.
+ | [Search · OTP · Segmented control](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=19-481) | `19:481` |
+ | [Promo banner · Progress](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=19-486) | `19:486` |
+ | [Bottom sheet](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=19-490) | `19:490` |
++| [Promo slide · Promo carousel](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=825-3326) | `825:3326` |
+ 
+ ### [10 · Web app (desktop & mobile web)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=22-363)
+ 
+@@ -124,6 +131,18 @@ Every design-system section and app flow in **Ertah app 27**, with direct links.
+ 
+ Font pairing (IBM Plex Sans Arabic / Inter), English type ramp, how to switch a frame to English, mirror-vs-keep rules, and the list of component sets with a `Direction = RTL | LTR` property (69 sets).
+ 
++### [14 · Home & operations](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9720)
++
++New versions of the Home and Operations components. Specs: [`components-home-operations.md`](components-home-operations.md).
++
++| Frame | Node |
++|---|---|
++| [Service tiles](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9722) | `957:9722` |
++| [Home header & subscription](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9725) | `957:9725` |
++| [File categories & view](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9728) | `957:9728` |
++| [File operation item](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9731) | `957:9731` |
++| [File details](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=957-9734) | `957:9734` |
++
+ ### [Car logos](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=140-15590)
+ 
+ ## Mobile App page (screens by flow)
+@@ -133,7 +152,9 @@ Font pairing (IBM Plex Sans Arabic / Inter), English type ramp, how to switch a
+ | [Login · Start & password](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=61-5850) | `61:5850` |
+ | [Login · OTP & quick login](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=61-6142) | `61:6142` |
+ | [Login · Forgot password & register](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=61-6375) | `61:6375` |
+-| [Home](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=59-5296) | `59:5296` |
++| [Home](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=959-32400) | `959:32400` |
++| [Home · Registered & Subscribed](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=959-32942) | `959:32942` |
++| [Home · old version (before 27 Dec 2026)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=59-5296) | `59:5296` |
+ | [Account](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=124-13894) | `124:13894` |
+ | [Notifications](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=125-15405) | `125:15405` |
+ | [Instant Fix-permit · IFP](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=86-9398) | `86:9398` |
+@@ -153,7 +174,8 @@ Font pairing (IBM Plex Sans Arabic / Inter), English type ramp, how to switch a
+ | [Payments · Bank account (IBAN)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=52-3915) | `52:3915` |
+ | [Payments · Advance payment](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=52-4132) | `52:4132` |
+ | [Phone input · International](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=65-6466) | `65:6466` |
+-| [Operations tab · العمليات](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=55-4413) | `55:4413` |
++| [Operations tab · العمليات](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=960-31843) | `960:31843` |
++| [Operations tab · old version (before 27 Dec 2026)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=55-4413) | `55:4413` |
+ | [Subscriptions · الاشتراكات](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=80-6986) | `80:6986` |
+ | [Parking · تأجير موقف](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=81-7922) | `81:7922` |
+ | [Customer reminder · إرسال رسالة](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=82-8374) | `82:8374` |
+diff --git a/ertah-app/design-system/figma-manifest.json b/ertah-app/design-system/figma-manifest.json
+index a2b2c34..6b98d50 100644
+--- a/ertah-app/design-system/figma-manifest.json
++++ b/ertah-app/design-system/figma-manifest.json
+@@ -6,6 +6,12 @@
+     "warning-lights-28": "12:108",
+     "service": "57:1046"
+   },
++  "illustrationFrames": {
++    "service-illustrations": "695:2616",
++    "file-types": "695:2818",
++    "promo": "824:3326",
++    "status": "606:1598"
++  },
+   "logoFrames": {
+     "car-logos": "140:15590"
+   },
+@@ -13,7 +19,9 @@
+     "Login · Start & password": "61:5850",
+     "Login · OTP & quick login": "61:6142",
+     "Login · Forgot password & register": "61:6375",
+-    "Home": "59:5296",
++    "Home": "959:32400",
++    "Home · Registered & Subscribed": "959:32942",
++    "Home · old version (before 27 Dec 2026)": "59:5296",
+     "Account": "124:13894",
+     "Notifications": "125:15405",
+     "Instant Fix-permit · IFP": "86:9398",
+@@ -33,7 +41,8 @@
+     "Payments · Bank account (IBAN)": "52:3915",
+     "Payments · Advance payment": "52:4132",
+     "Phone input · International": "65:6466",
+-    "Operations tab · العمليات": "55:4413",
++    "Operations tab · العمليات": "960:31843",
++    "Operations tab · old version (before 27 Dec 2026)": "55:4413",
+     "Subscriptions · الاشتراكات": "80:6986",
+     "Parking · تأجير موقف": "81:7922",
+     "Customer reminder · إرسال رسالة": "82:8374",
+@@ -97,6 +106,7 @@
+     "11 · Back office": "23:584",
+     "12 · Website": "24:736",
+     "13 · English (LTR)": "192:1716",
++    "14 · Home & operations": "957:9720",
+     "Car logos": "140:15590"
+   },
+   "figjamBoards": {
+diff --git a/ertah-app/design-system/screens-index.md b/ertah-app/design-system/screens-index.md
+index 0cfa809..c9ad8ca 100644
+--- a/ertah-app/design-system/screens-index.md
++++ b/ertah-app/design-system/screens-index.md
+@@ -4,6 +4,8 @@ Every screen section in **Ertah app 27**, Arabic (RTL, page *Mobile App*) next t
+ 
+ PNG references: `python3 tool/figma_export.py screens` (Arabic → `screens/`) and `screens-en` (English → `screens-en/`). The **Flow** column links to the matching section of the FigJam service-flows board (see [`flows.md`](flows.md)); `—` means the board doesn't cover it yet.
+ 
++Since 27 Dec 2026, Home and Operations have a new Arabic version. The old one is kept in Figma and listed under it. The English page and the FigJam board still show the old version, so the new sections have no twin yet.
++
+ 
+ ## Login
+ 
+@@ -17,7 +19,9 @@ PNG references: `python3 tool/figma_export.py screens` (Arabic → `screens/`) a
+ 
+ | Arabic (RTL) | Frames | English (LTR) | Frames | Flow |
+ |---|---|---|---|---|
+-| [Home](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=59-5296) `59:5296` | 2 | [EN · Home](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=197-18952) `197:18952` | 2 | [00](https://www.figma.com/board/qVbVkah35JxWMxOtSWEJj4/Ertah-App-%C2%B7-Service-Flows?node-id=14-1393) |
++| [Home](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=959-32400) `959:32400` | 14 | — | — | — |
++| [Home · Registered & Subscribed](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=959-32942) `959:32942` | 8 | — | — | — |
++| [Home · old version (before 27 Dec 2026)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=59-5296) `59:5296` | 2 | [EN · Home](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=197-18952) `197:18952` | 2 | [00](https://www.figma.com/board/qVbVkah35JxWMxOtSWEJj4/Ertah-App-%C2%B7-Service-Flows?node-id=14-1393) |
+ | [Account](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=124-13894) `124:13894` | 15 | [EN · Account](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=197-19621) `197:19621` | 15 | [11](https://www.figma.com/board/qVbVkah35JxWMxOtSWEJj4/Ertah-App-%C2%B7-Service-Flows?node-id=14-1404) |
+ | [Notifications](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=125-15405) `125:15405` | 3 | [EN · Notifications](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=197-22056) `197:22056` | 3 | [11](https://www.figma.com/board/qVbVkah35JxWMxOtSWEJj4/Ertah-App-%C2%B7-Service-Flows?node-id=14-1404) |
+ 
+@@ -43,7 +47,8 @@ PNG references: `python3 tool/figma_export.py screens` (Arabic → `screens/`) a
+ 
+ | Arabic (RTL) | Frames | English (LTR) | Frames | Flow |
+ |---|---|---|---|---|
+-| [Operations tab · العمليات](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=55-4413) `55:4413` | 10 | [EN · Operations tab](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=198-22296) `198:22296` | 10 | [07](https://www.figma.com/board/qVbVkah35JxWMxOtSWEJj4/Ertah-App-%C2%B7-Service-Flows?node-id=14-1400) |
++| [Operations tab · العمليات](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=960-31843) `960:31843` | 33 | — | — | — |
++| [Operations tab · old version (before 27 Dec 2026)](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=55-4413) `55:4413` | 10 | [EN · Operations tab](https://www.figma.com/design/oIMhGYwGltjjk0Kz6p8ZnL/Ertah-app-27?node-id=198-22296) `198:22296` | 10 | [07](https://www.figma.com/board/qVbVkah35JxWMxOtSWEJj4/Ertah-App-%C2%B7-Service-Flows?node-id=14-1400) |
+ 
+ ## Payments
+ 
+diff --git a/ertah-app/design-system/tokens/color.primitives.json b/ertah-app/design-system/tokens/color.primitives.json
+index 83930fd..f72e7c6 100644
+--- a/ertah-app/design-system/tokens/color.primitives.json
++++ b/ertah-app/design-system/tokens/color.primitives.json
+@@ -193,6 +193,10 @@
+         "$type": "color",
+         "$value": "#db3f1f"
+       },
++      "700": {
++        "$type": "color",
++        "$value": "#b0331a"
++      },
+       "900": {
+         "$type": "color",
+         "$value": "#3d1b12"
+@@ -219,6 +223,10 @@
+         "$type": "color",
+         "$value": "#d92d20"
+       },
++      "700": {
++        "$type": "color",
++        "$value": "#b42318"
++      },
+       "900": {
+         "$type": "color",
+         "$value": "#40161a"
+diff --git a/ertah-app/packages/ertah_design_system/lib/src/tokens/primitives.dart b/ertah-app/packages/ertah_design_system/lib/src/tokens/primitives.dart
+index 4a3d18e..68a1948 100644
+--- a/ertah-app/packages/ertah_design_system/lib/src/tokens/primitives.dart
++++ b/ertah-app/packages/ertah_design_system/lib/src/tokens/primitives.dart
+@@ -52,12 +52,14 @@ abstract final class ErtahPrimitives {
+   static const orange300 = Color(0xFFF9A893);
+   static const orange500 = Color(0xFFF45232);
+   static const orange600 = Color(0xFFDB3F1F);
++  static const orange700 = Color(0xFFB0331A);
+   static const orange900 = Color(0xFF3D1B12);
+   static const red50 = Color(0xFFFFF5F5);
+   static const red100 = Color(0xFFFEECEB);
+   static const red300 = Color(0xFFF8A39C);
+   static const red500 = Color(0xFFF04438);
+   static const red600 = Color(0xFFD92D20);
++  static const red700 = Color(0xFFB42318);
+   static const red900 = Color(0xFF40161A);
+   static const crimson100 = Color(0xFFF9E8EA);
+   static const crimson500 = Color(0xFFBE1E2D);
+diff --git a/ertah-app/packages/ertah_design_system/pubspec.yaml b/ertah-app/packages/ertah_design_system/pubspec.yaml
+index eb0d47e..9228598 100644
+--- a/ertah-app/packages/ertah_design_system/pubspec.yaml
++++ b/ertah-app/packages/ertah_design_system/pubspec.yaml
+@@ -1,6 +1,6 @@
+ name: ertah_design_system
+ description: Ertah design tokens and Flutter theme, generated from the Figma file "Ertah app 27".
+-version: 0.3.0
++version: 0.4.0
+ publish_to: none
+ 
+ environment:
+diff --git a/ertah-app/tool/figma_export.py b/ertah-app/tool/figma_export.py
+index 3d2d584..0010c8f 100644
+--- a/ertah-app/tool/figma_export.py
++++ b/ertah-app/tool/figma_export.py
+@@ -4,6 +4,7 @@
+ Usage:
+     export FIGMA_TOKEN=figd_xxx          # Figma > Settings > Security > Personal access tokens (file read scope)
+     python3 tool/figma_export.py icons   # SVG icons + car logos -> packages/ertah_design_system/assets/
++    python3 tool/figma_export.py illustrations # PNG 1x/2x/3x of glass, promo and status illustrations -> packages/ertah_design_system/assets/
+     python3 tool/figma_export.py screens    # PNG @2x of every Arabic (RTL) screen  -> design-system/screens/
+     python3 tool/figma_export.py screens-en # PNG @2x of every English (LTR) screen -> design-system/screens-en/
+     python3 tool/figma_export.py flows      # PNG of each FigJam service-flow section -> design-system/flows/
+@@ -88,6 +89,16 @@ def do_icons():
+         export(icon_nodes(fid), "svg", os.path.join(base, "logos", group))
+ 
+ 
++def do_illustrations():
++    """PNG, not SVG: the glass artwork uses background blur. Folders follow Flutter's 2.0x / 3.0x convention."""
++    base = os.path.join(ROOT, "packages", "ertah_design_system", "assets", "illustrations")
++    for group, fid in MANIFEST["illustrationFrames"].items():
++        nodes = icon_nodes(fid)
++        print(f"illustrations/{group} ({len(nodes)})")
++        for scale, sub in ((1, ""), (2, "2.0x"), (3, "3.0x")):
++            export(nodes, "png", os.path.join(base, group, sub), scale=scale)
++
++
+ def do_screens(manifest_key="screenSections", folder="screens"):
+     base = os.path.join(ROOT, "design-system", folder)
+     for flow, sid in MANIFEST[manifest_key].items():
+@@ -109,11 +120,13 @@ if __name__ == "__main__":
+     what = sys.argv[1] if len(sys.argv) > 1 else "all"
+     if what in ("icons", "all"):
+         do_icons()
++    if what in ("illustrations", "all"):
++        do_illustrations()
+     if what in ("screens", "all"):
+         do_screens()
+     if what in ("screens-en", "all"):
+         do_screens("englishScreenSections", "screens-en")
+     if what in ("flows", "all"):
+         do_flows()
+-    if what not in ("icons", "screens", "screens-en", "flows", "all"):
+-        sys.exit(f"Unknown command {what!r}: use icons, screens, screens-en, flows or all.")
++    if what not in ("icons", "illustrations", "screens", "screens-en", "flows", "all"):
++        sys.exit(f"Unknown command {what!r}: use icons, illustrations, screens, screens-en, flows or all.")
+-- 
+2.43.0
+
